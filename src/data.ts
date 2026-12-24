@@ -23,7 +23,7 @@ export const profile = {
   email: 'negipiyush957@gmail.com',
   // Add a photo to public/ (a cut-out PNG with a transparent background looks
   // best), then set this to e.g. '/photo.png'. Empty shows a gradient glow.
-  photo: '',
+  photo: '/photo.webp',
 };
 
 // Paste your profile URLs here. Links left empty are hidden on the page.

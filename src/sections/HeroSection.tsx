@@ -58,36 +58,51 @@ export default function HeroSection() {
   );
 }
 
+function Glow() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 top-1/2 z-0 aspect-square w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl sm:w-[420px] md:w-[520px] lg:w-[600px]"
+      style={{ background: 'radial-gradient(circle at 45% 45%, #B600A8 0%, #7621B0 35%, #BE4C00 60%, transparent 72%)' }}
+    />
+  );
+}
+
 function Portrait() {
   const [failed, setFailed] = useState(false);
   const hasPhoto = Boolean(profile.photo) && !failed;
 
+  if (!hasPhoto) return <Glow />;
+
+  // Cut-out photo (transparent background). On phones it floats mid-screen;
+  // from sm up it rises from the bottom edge, below the heading.
   return (
-    <div
-      className={`pointer-events-none absolute left-1/2 top-1/2 w-[280px] -translate-x-1/2 -translate-y-1/2 sm:bottom-0 sm:top-auto sm:w-[360px] sm:translate-y-0 md:w-[440px] lg:w-[520px] ${
-        hasPhoto ? 'z-10' : 'z-0'
-      }`}
-    >
-      <FadeIn delay={0.6} y={30}>
-        <Magnet padding={150} strength={3}>
-          {hasPhoto ? (
+    <>
+      <Glow />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[280px] -translate-x-1/2 -translate-y-1/2 sm:bottom-0 sm:top-auto sm:w-[340px] sm:translate-y-0 md:w-[400px] lg:w-[460px]">
+        <FadeIn delay={0.6} y={30}>
+          <Magnet padding={150} strength={3}>
             <img
               src={profile.photo}
-              alt={profile.name}
+              alt={`Portrait of ${profile.name}`}
               draggable={false}
-              className="block w-full select-none"
               onError={() => setFailed(true)}
+              className="block w-full select-none"
+              style={{
+                // The photo was cropped at the bottom and right, leaving straight
+                // edges through the hoodie; fade both into the background.
+                maskImage: FADE_MASK,
+                WebkitMaskImage: FADE_MASK,
+                maskComposite: 'intersect',
+                WebkitMaskComposite: 'source-in',
+              }}
             />
-          ) : (
-            // Placeholder until a photo is added in data.ts.
-            <div
-              aria-hidden
-              className="aspect-square w-full rounded-full opacity-50 blur-3xl"
-              style={{ background: 'radial-gradient(circle at 45% 45%, #B600A8 0%, #7621B0 35%, #BE4C00 60%, transparent 72%)' }}
-            />
-          )}
-        </Magnet>
-      </FadeIn>
-    </div>
+          </Magnet>
+        </FadeIn>
+      </div>
+    </>
   );
 }
+
+const FADE_MASK =
+  'linear-gradient(to bottom, #000 78%, transparent 100%), linear-gradient(to left, transparent 0%, #000 14%)';
